@@ -2,8 +2,15 @@
 (() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const heroSection = document.querySelector('.hero');
   const hero = document.querySelector('.hero-art');
   const phone = hero.querySelector('.phone');
+  const wizard = document.querySelector('.wizard-wave');
+  const altitude = document.querySelector('.altitude-whisper');
+  const sparks = [...hero.querySelectorAll('.spark')];
+  const sparkGlyphs = sparks.map((spark) => spark.textContent);
+  const privacyCard = document.querySelector('.privacy-principle');
+  const privacyEye = privacyCard?.querySelector('.big-mark');
   let heroVisible = true;
   let tiltFrame = 0;
   let x = 0, y = 0, vx = 0, vy = 0, targetX = 0, targetY = 0, lastTilt = 0;
@@ -54,9 +61,68 @@
     revealTargets.forEach((element) => revealObserver.observe(element));
   }
 
+  // Subtle pointer-reactive eye mark on the privacy panel.
+  if (privacyCard && privacyEye) {
+    privacyCard.addEventListener('pointermove', (event) => {
+      if (reduced.matches || !finePointer.matches || document.hidden) return;
+      const rect = privacyCard.getBoundingClientRect();
+      const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 10;
+      const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 10;
+      privacyEye.style.setProperty('--eye-x', `${dx.toFixed(2)}px`);
+      privacyEye.style.setProperty('--eye-y', `${dy.toFixed(2)}px`);
+    });
+    privacyCard.addEventListener('pointerleave', () => {
+      privacyEye.style.removeProperty('--eye-x');
+      privacyEye.style.removeProperty('--eye-y');
+    });
+  }
+
+  // Clicking "Wizard." triggers a brief, quiet non-Euclidean altitude reading.
+  const readings = [
+    ['118 cm', '127 cm', '134 cm · ceiling not found'],
+    ['72 cm', '61 cm', '−4 cm · floor not found'],
+    ['112 cm', '118 cm', '118 cm · something is beneath the desk'],
+  ];
+  let readingIndex = 0;
+  let ascentTimers = [];
+  const clearAscent = () => {
+    ascentTimers.forEach((id) => clearTimeout(id));
+    ascentTimers = [];
+    heroSection?.classList.remove('is-ascending');
+    sparks.forEach((spark, i) => { spark.textContent = sparkGlyphs[i]; });
+    if (altitude) {
+      altitude.classList.remove('is-visible');
+      altitude.textContent = '';
+    }
+  };
+  if (wizard && altitude) {
+    wizard.addEventListener('click', () => {
+      clearAscent();
+      const seq = readings[readingIndex % readings.length];
+      readingIndex += 1;
+      if (!reduced.matches) {
+        heroSection?.classList.add('is-ascending');
+        sparks.forEach((spark, i) => { if (i % 2 === 0) spark.textContent = '◉'; });
+      }
+      altitude.textContent = seq[0];
+      altitude.classList.add('is-visible');
+      if (reduced.matches) {
+        altitude.textContent = seq[2];
+        ascentTimers.push(setTimeout(clearAscent, 2800));
+        return;
+      }
+      ascentTimers.push(setTimeout(() => { altitude.textContent = seq[1]; }, 480));
+      ascentTimers.push(setTimeout(() => { altitude.textContent = seq[2]; }, 980));
+      ascentTimers.push(setTimeout(clearAscent, 3200));
+    });
+  }
+
   const syncHero = () => {
     hero.classList.toggle('is-paused', !heroVisible || document.hidden);
-    if (!heroVisible || document.hidden || reduced.matches) resetTilt();
+    if (!heroVisible || document.hidden || reduced.matches) {
+      resetTilt();
+      if (document.hidden || !heroVisible) clearAscent();
+    }
   };
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; syncHero(); }).observe(hero);

@@ -211,7 +211,14 @@ footer > p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
 /* Fewer marks give each sparkle room to breathe. */
 .spark-seven, .spark-eight, .spark-nine, .spark-ten, .spark-eleven, .spark-twelve,
 .extra-trail-three, .extra-trail-four, .extra-trail-five { display: none; }
+.wizard-wave { cursor: pointer; }
 .wizard-wave::after { background: linear-gradient(105deg, var(--coral) 35%, #fff5c9 48%, var(--coral) 61%); background-size: 250% 100%; background-position: 100% 0; }
+.hero { transition: background-color .7s ease; }
+.hero.is-ascending { background-color: #e6bd3b; }
+.hero.is-ascending .wizard-wave::after { background: var(--teal); }
+.altitude-whisper { min-height: 1.4em; margin: 14px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--teal); opacity: 0; transition: opacity .35s ease; }
+.altitude-whisper.is-visible { opacity: .9; }
+.privacy-principle .big-mark { display: inline-block; width: fit-content; transform: translate(var(--eye-x, 0px), var(--eye-y, 0px)); transition: transform .25s ease-out; }
 @media (hover: hover) {
   .button:hover:not(:active), .nav-pill:hover:not(:active) { transform: translateY(-3px); }
 }
