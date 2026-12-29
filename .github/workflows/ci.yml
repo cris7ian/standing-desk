@@ -4,7 +4,22 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - ".agents/**"
+      - "app-store-release-prep/**"
+      - "design/**"
+      - "docs/**"
+      - "AGENTS.md"
+      - "GEMINI.md"
   pull_request:
+    paths-ignore:
+      - ".agents/**"
+      - "app-store-release-prep/**"
+      - "design/**"
+      - "docs/**"
+      - "AGENTS.md"
+      - "GEMINI.md"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,7 +31,7 @@ concurrency:
 jobs:
   verify:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Check out repository
@@ -42,14 +57,6 @@ jobs:
 
       - name: Build
         run: npm run build
-
-  ios:
-    runs-on: macos-15
-    timeout-minutes: 15
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
 
       - name: Cache Xcode build artifacts
         uses: actions/cache@v6
